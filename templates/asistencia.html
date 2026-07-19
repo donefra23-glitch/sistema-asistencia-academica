@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Asistencia{% endblock %}
+{% block content %}
+<h1><i class="bi bi-calendar-check"></i> Registro de Asistencia</h1>
+<form id="formAsistencia">
+    <div class="row mb-3">
+        <div class="col-md-3">
+            <label class="form-label">Fecha</label>
+            <input type="date" class="form-control" id="fecha" value="{{ fecha }}" onchange="actualizarFecha()">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Asignatura</label>
+            <select class="form-select" id="asignatura" required>
+                <option value="">Selecciona...</option>
+                <option value="Matemáticas">Matemáticas</option>
+                <option value="Trigonometría">Trigonometría</option>
+                <option value="Cálculo">Cálculo</option>
+                <option value="Estadística">Estadística</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Curso</label>
+            <select class="form-select" onchange="window.location.href='/asistencia?fecha={{ fecha }}&curso=' + this.value">
+                <option value="">Todos</option>
+                {% for curso in cursos %}
+                <option value="{{ curso }}" {% if curso == curso_actual %}selected{% endif %}>{{ curso }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <button type="button" class="btn btn-primary" onclick="guardarAsistencia()">
+                <i class="bi bi-save"></i> Guardar
+            </button>
+        </div>
+    </div>
+</form>
+<div class="table-responsive">
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                <th>Estudiante</th>
+                <th>Curso</th>
+                <th width="400">Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for est in estudiantes %}
+            <tr>
+                <td>{{ est.nombre_completo() }}</td>
+                <td>{{ est.curso }}</td>
+                <td>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <input type="radio" class="btn-check" name="est{{ est.id }}" id="p{{ est.id }}" value="Presente" {% if asistencia_actual.get(est.id) == 'Presente' %}checked{% endif %}>
+                        <label class="btn btn-outline-success" for="p{{ est.id }}">Presente</label>
+                        
+                        <input type="radio" class="btn-check" name="est{{ est.id }}" id="a{{ est.id }}" value="Ausente" {% if asistencia_actual.get(est.id) == 'Ausente' %}checked{% endif %}>
+                        <label class="btn btn-outline-danger" for="a{{ est.id }}">Ausente</label>
+                        
+                        <input type="radio" class="btn-check" name="est{{ est.id }}" id="t{{ est.id }}" value="Tarde" {% if asistencia_actual.get(est.id) == 'Tarde' %}checked{% endif %}>
+                        <label class="btn btn-outline-warning" for="t{{ est.id }}">Tarde</label>
+                        
+                        <input type="radio" class="btn-check" name="est{{ est.id }}" id="e{{ est.id }}" value="Evasión" {% if asistencia_actual.get(est.id) == 'Evasión' %}checked{% endif %}>
+                        <label class="btn btn-outline-secondary" for="e{{ est.id }}">Evasión</label>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<script>
+function actualizarFecha() {
+    const fecha = document.getElementById('fecha').value;
+    window.location.href = '/asistencia?fecha=' + fecha + '{% if curso_actual %}&curso={{ curso_actual }}{% endif %}';
+}
+function guardarAsistencia() {
+    const fecha = document.getElementById('fecha').value;
+    const asignatura = document.getElementById('asignatura').value;
+    if (!asignatura) {
+        alert('Por favor ingresa la asignatura');
+        return;
+    }
+    const registros = [];
+    {% for est in estudiantes %}
+    const est{{ est.id }} = document.querySelector('input[name="est{{ est.id }}"]:checked');
+    if (est{{ est.id }}) {
+        registros.push({estudiante_id: {{ est.id }}, estado: est{{ est.id }}.value});
+    }
+    {% endfor %}
+    fetch('/asistencia/masiva', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({fecha: fecha, asignatura: asignatura, registros: registros})
+    }).then(r => r.json()).then(data => {
+        alert('Asistencia guardada correctamente');
+        location.reload();
+    });
+}
+</script>
+{% endblock %}

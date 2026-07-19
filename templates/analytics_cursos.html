@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Análisis por Curso{% endblock %}
+{% block content %}
+<h1><i class="bi bi-grid-3x3"></i> Análisis Comparativo por Curso</h1>
+<div class="row g-3">
+    {% for curso_data in analisis %}
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">{{ curso_data.curso }}</h4>
+            </div>
+            <div class="card-body">
+                <p><i class="bi bi-people-fill"></i> <strong>Estudiantes:</strong> {{ curso_data.total_estudiantes }}</p>
+                <p><i class="bi bi-check-circle"></i> <strong>Tasa Asistencia:</strong> 
+                    <span class="badge {% if curso_data.tasa_asistencia >= 85 %}bg-success{% elif curso_data.tasa_asistencia >= 70 %}bg-warning{% else %}bg-danger{% endif %}">
+                        {{ curso_data.tasa_asistencia }}%
+                    </span>
+                </p>
+                <p><i class="bi bi-trophy"></i> <strong>Promedio Notas:</strong> {{ curso_data.promedio_notas }}</p>
+                <p><i class="bi bi-x-circle"></i> <strong>Evasiones:</strong> {{ curso_data.total_evasiones }}</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Notas{% endblock %}
+{% block content %}
+<h1><i class="bi bi-journal-text"></i> Registro de Notas</h1>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-light"><h5 class="mb-0">Agregar Nota</h5></div>
+            <div class="card-body">
+                <form id="formNota" onsubmit="guardarNota(event)">
+                    <div class="mb-3">
+                        <label class="form-label">Estudiante</label>
+                        <select class="form-select" id="estudiante_id" required>
+                            {% for est in estudiantes %}
+                            <option value="{{ est.id }}">{{ est.nombre_completo() }} - {{ est.curso }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Asignatura</label>
+                        <select class="form-select" id="asignatura" required>
+                            <option value="">Selecciona...</option>
+                            <option value="Matemáticas">Matemáticas</option>
+                            <option value="Trigonometría">Trigonometría</option>
+                            <option value="Cálculo">Cálculo</option>
+                            <option value="Estadística">Estadística</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Fecha</label>
+                        <input type="date" class="form-control" id="fecha" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nota (1.0 - 5.0)</label>
+                        <input type="number" step="0.1" min="1" max="5" class="form-control" id="valor" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descripción</label>
+                        <input type="text" class="form-control" id="descripcion" placeholder="Ej: Parcial 1, Taller" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Guardar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.getElementById('fecha').valueAsDate = new Date();
+function guardarNota(e) {
+    e.preventDefault();
+    const data = {
+        estudiante_id: parseInt(document.getElementById('estudiante_id').value),
+        asignatura: document.getElementById('asignatura').value,
+        fecha: document.getElementById('fecha').value,
+        valor: parseFloat(document.getElementById('valor').value),
+        descripcion: document.getElementById('descripcion').value
+    };
+    fetch('/notas/registrar', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    }).then(r => r.json()).then(result => {
+        if (result.exito) {
+            alert('Nota guardada correctamente');
+            document.getElementById('formNota').reset();
+            document.getElementById('fecha').valueAsDate = new Date();
+        }
+    });
+}
+</script>
+{% endblock %}

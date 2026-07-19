@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% block title %}Historial y Correcciones{% endblock %}
+{% block content %}
+<h1><i class="bi bi-clock-history"></i> Historial de Registros</h1>
+
+<ul class="nav nav-tabs mb-4" role="tablist">
+    <li class="nav-item">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-notas">
+            <i class="bi bi-journal-text"></i> Notas
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-asistencia">
+            <i class="bi bi-calendar-check"></i> Asistencia
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- TAB NOTAS -->
+    <div class="tab-pane fade show active" id="tab-notas">
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <select class="form-select" id="filtro-curso-notas" onchange="filtrarNotas()">
+                    <option value="">Todos los cursos</option>
+                    {% for curso in cursos %}
+                    <option value="{{ curso }}">{{ curso }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" id="filtro-asignatura-notas" onchange="filtrarNotas()">
+                    <option value="">Todas las asignaturas</option>
+                    <option value="Matemáticas">Matemáticas</option>
+                    <option value="Trigonometría">Trigonometría</option>
+                    <option value="Cálculo">Cálculo</option>
+                    <option value="Estadística">Estadística</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Estudiante</th>
+                        <th>Curso</th>
+                        <th>Asignatura</th>
+                        <th>Descripción</th>
+                        <th>Nota</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-notas">
+                    {% for nota in notas %}
+                    <tr data-curso="{{ nota.estudiante.curso }}" data-asignatura="{{ nota.asignatura or '' }}">
+                        <td>{{ nota.fecha.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ nota.estudiante.nombre_completo() }}</td>
+                        <td>{{ nota.estudiante.curso }}</td>
+                        <td>{{ nota.asignatura or 'N/A' }}</td>
+                        <td>{{ nota.descripcion }}</td>
+                        <td><span class="badge bg-primary">{{ nota.valor }}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="editarNota({{ nota.id }}, {{ nota.estudiante_id }}, '{{ nota.fecha.strftime('%Y-%m-%d') }}', {{ nota.valor }}, '{{ nota.descripcion }}', '{{ nota.asignatura or '' }}')">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="eliminarNota({{ nota.id }})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- TAB ASISTENCIA -->
+    <div class="tab-pane fade" id="tab-asistencia">
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> <strong>Nota:</strong> Para corregir asistencia, ve a la página "Asistencia", selecciona la fecha y vuelve a registrar. El sistema actualizará automáticamente el registro anterior.
+        </div>
+        
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <input type="date" class="form-select" id="filtro-fecha-asistencia" onchange="filtrarAsistencia()">
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" id="filtro-curso-asistencia" onchange="filtrarAsistencia()">
+                    <option value="">Todos los cursos</option>
+                    {% for curso in cursos %}
+                    <option value="{{ curso }}">{{ curso }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-hover table-sm">
+                <thead class="table-light">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Estudiante</th>
+                        <th>Curso</th>
+                        <th>Asignatura</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-asistencia">
+                    {% for asist in asistencias[:100] %}
+                    <tr data-fecha="{{ asist.fecha.strftime('%Y-%m-%d') }}" data-curso="{{ asist.estudiante.curso }}">
+                        <td>{{ asist.fecha.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ asist.estudiante.nombre_completo() }}</td>
+                        <td>{{ asist.estudiante.curso }}</td>
+                        <td>{{ asist.asignatura or 'N/A' }}</td>
+                        <td>
+                            {% if asist.estado == 'Presente' %}
+                            <span class="badge bg-success">{{ asist.estado }}</span>
+                            {% elif asist.estado == 'Ausente' %}
+                            <span class="badge bg-danger">{{ asist.estado }}</span>
+                            {% elif asist.estado == 'Tarde' %}
+                            <span class="badge bg-warning">{{ asist.estado }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ asist.estado }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="text-muted small">Mostrando últimos 100 registros</p>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Nota -->
+<div class="modal fade" id="modalEditarNota" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Editar Nota</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-nota-id">
+                <div class="mb-3">
+                    <label class="form-label">Fecha</label>
+                    <input type="date" class="form-control" id="edit-fecha">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Asignatura</label>
+                    <select class="form-select" id="edit-asignatura">
+                        <option value="Matemáticas">Matemáticas</option>
+                        <option value="Trigonometría">Trigonometría</option>
+                        <option value="Cálculo">Cálculo</option>
+                        <option value="Estadística">Estadística</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nota (1.0 - 5.0)</label>
+                    <input type="number" step="0.1" min="1" max="5" class="form-control" id="edit-valor">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <input type="text" class="form-control" id="edit-descripcion">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="guardarEdicion()">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const modalEditar = new bootstrap.Modal(document.getElementById('modalEditarNota'));
+
+function editarNota(id, estudianteId, fecha, valor, descripcion, asignatura) {
+    document.getElementById('edit-nota-id').value = id;
+    document.getElementById('edit-fecha').value = fecha;
+    document.getElementById('edit-valor').value = valor;
+    document.getElementById('edit-descripcion').value = descripcion;
+    document.getElementById('edit-asignatura').value = asignatura || 'Matemáticas';
+    modalEditar.show();
+}
+
+function guardarEdicion() {
+    const id = document.getElementById('edit-nota-id').value;
+    const data = {
+        fecha: document.getElementById('edit-fecha').value,
+        valor: parseFloat(document.getElementById('edit-valor').value),
+        descripcion: document.getElementById('edit-descripcion').value,
+        asignatura: document.getElementById('edit-asignatura').value
+    };
+    
+    fetch(`/notas/${id}/actualizar`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    .then(r => r.json())
+    .then(result => {
+        if (result.exito) {
+            alert('✅ Nota actualizada correctamente');
+            location.reload();
+        } else {
+            alert('❌ Error al actualizar');
+        }
+    });
+}
+
+function eliminarNota(id) {
+    if (!confirm('¿Estás seguro de eliminar esta nota? Esta acción no se puede deshacer.')) {
+        return;
+    }
+    
+    fetch(`/notas/${id}/eliminar`, {
+        method: 'POST'
+    })
+    .then(r => r.json())
+    .then(result => {
+        if (result.exito) {
+            alert('✅ Nota eliminada correctamente');
+            location.reload();
+        } else {
+            alert('❌ Error al eliminar');
+        }
+    });
+}
+
+function filtrarNotas() {
+    const curso = document.getElementById('filtro-curso-notas').value;
+    const asignatura = document.getElementById('filtro-asignatura-notas').value;
+    const filas = document.querySelectorAll('#tabla-notas tr');
+    
+    filas.forEach(fila => {
+        const cursoFila = fila.dataset.curso;
+        const asignaturaFila = fila.dataset.asignatura;
+        let mostrar = true;
+        
+        if (curso && cursoFila !== curso) mostrar = false;
+        if (asignatura && asignaturaFila !== asignatura) mostrar = false;
+        
+        fila.style.display = mostrar ? '' : 'none';
+    });
+}
+
+function filtrarAsistencia() {
+    const fecha = document.getElementById('filtro-fecha-asistencia').value;
+    const curso = document.getElementById('filtro-curso-asistencia').value;
+    const filas = document.querySelectorAll('#tabla-asistencia tr');
+    
+    filas.forEach(fila => {
+        const fechaFila = fila.dataset.fecha;
+        const cursoFila = fila.dataset.curso;
+        let mostrar = true;
+        
+        if (fecha && fechaFila !== fecha) mostrar = false;
+        if (curso && cursoFila !== curso) mostrar = false;
+        
+        fila.style.display = mostrar ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

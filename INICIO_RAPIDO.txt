@@ -1,0 +1,119 @@
+═══════════════════════════════════════════════════════════════
+  SISTEMA DE GESTIÓN Y ANÁLISIS ACADÉMICO - DATAADVISOR
+═══════════════════════════════════════════════════════════════
+
+📋 GUÍA DE INICIO RÁPIDO
+
+1️⃣ INSTALAR DEPENDENCIAS (Solo la primera vez)
+   
+   Abre CMD o PowerShell y ejecuta:
+   
+   cd Desktop\sistema-asistencia-academica
+   pip install -r requirements.txt
+   
+   Espera a que se instalen todas las librerías...
+
+2️⃣ INICIAR EL SISTEMA
+   
+   python app.py
+   
+   ✓ Verás un mensaje confirmando que el servidor está activo
+
+3️⃣ ACCEDER AL SISTEMA
+
+   🖥️ Desde tu PC:
+      Abre tu navegador y ve a: http://localhost:5000
+   
+   📱 Desde tu celular (OPCIÓN A - Misma WiFi):
+      1. Obtén tu IP ejecutando: ipconfig
+      2. Busca "Dirección IPv4" (ej: 192.168.1.100)
+      3. En el celular, abre el navegador
+      4. Ve a: http://TU-IP-AQUI:5000
+      
+      ⚠️ Importante: Tu celular debe estar en la misma WiFi
+   
+   📱 Desde tu celular (OPCIÓN B - Desde cualquier lugar):
+      ⭐ RECOMENDADO: Despliega en PythonAnywhere
+      
+      1. Lee: DESPLIEGUE_NUBE.md
+      2. Sube tu sistema a PythonAnywhere (gratis)
+      3. Accede desde: https://tu-usuario.pythonanywhere.com
+      4. ¡Funciona desde cualquier celular con internet!
+      
+      ✅ No necesitas WiFi, funciona desde cualquier lugar
+
+4️⃣ IMPORTAR TUS ESTUDIANTES
+
+   Opción A - Interfaz Web:
+   - Ve al menú "Importar"
+   - Sube tu archivo Excel
+   - ¡Listo!
+   
+   Opción B - Línea de comandos:
+   python import_excel.py tu_archivo.xlsx
+
+═══════════════════════════════════════════════════════════════
+
+📊 FUNCIONES PRINCIPALES
+
+• Dashboard: Ver KPIs y métricas generales
+• Estudiantes: Gestionar la lista de estudiantes
+• Asistencia: Registrar asistencia diaria (Presente/Ausente/Tarde/Evasión)
+• Notas: Registrar calificaciones
+• Análisis: Ver reportes, tendencias y estudiantes en riesgo
+
+═══════════════════════════════════════════════════════════════
+
+🔍 DIFERENCIA CLAVE: AUSENCIA vs EVASIÓN
+
+AUSENTE = No vino al colegio
+EVASIÓN = Está en el colegio pero no asistió a tu clase
+
+Este diferencial es clave para identificar problemas específicos
+de tu clase versus problemas generales del estudiante.
+
+═══════════════════════════════════════════════════════════════
+
+💡 TIPS DATAADVISOR
+
+1. Revisa el Dashboard Analítico cada semana
+2. Atiende las alertas rojas inmediatamente
+3. Si las evasiones superan las ausencias → Revisa tu metodología
+4. Usa los reportes para reuniones con directivos
+5. Haz backup semanal del archivo database.db
+
+═══════════════════════════════════════════════════════════════
+
+❓ PROBLEMAS COMUNES
+
+Problema: "No puedo instalar las dependencias"
+Solución: Verifica que tengas Python instalado: python --version
+
+Problema: "No puedo acceder desde el celular"
+Solución: Verifica que ambos estén en la misma red WiFi
+
+Problema: "Error al importar Excel"
+Solución: Verifica que tenga columnas: Nombre, Apellido, Curso
+
+═══════════════════════════════════════════════════════════════
+
+🌐 ACCESO MÓVIL SIN WIFI
+
+Si tu celular NO puede estar en la misma WiFi:
+
+📱 OPCIÓN A: Desplegar en PythonAnywhere (15 min)
+   - Lee DESPLIEGUE_NUBE.md
+   - Gratuito, fácil, acceso desde cualquier lugar
+   
+📱 OPCIÓN B: Exportar a Google Sheets
+   - Ejecuta: python exportar_sheets.py
+   - Sube archivos .xlsx a Google Drive
+   - Abre con Google Sheets desde el celular
+   - Solo lectura de datos (sin análisis automático)
+
+═══════════════════════════════════════════════════════════════
+
+📖 Documentación completa en: README.md
+
+✨ Sistema diseñado con enfoque DataAdvisor
+   Convierte datos educativos en información útil

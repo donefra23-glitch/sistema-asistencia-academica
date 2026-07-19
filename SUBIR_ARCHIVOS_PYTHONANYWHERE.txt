@@ -1,0 +1,138 @@
+INSTRUCCIONES PASO A PASO PARA SUBIR ARCHIVOS A PYTHONANYWHERE
+================================================================
+
+IMPORTANTE: Sigue estos pasos EXACTAMENTE en orden.
+
+PASO 1: VERIFICAR QUE TIENES LOS ARCHIVOS CORRECTOS EN TU COMPUTADORA
+----------------------------------------------------------------------
+En tu carpeta: C:\Users\USUARIO\Desktop\sistema-asistencia-academica\
+
+Debes tener estos archivos ACTUALIZADOS:
+- app.py
+- database.py
+- exportar_reportes.py
+- analytics.py
+- models.py
+- templates/exportar.html
+
+PASO 2: SUBIR ARCHIVOS UNO POR UNO
+-----------------------------------
+
+En PythonAnywhere:
+
+1. Ve a la pestaña "Files"
+2. Navega a: /home/donefra/Sistema de asistencia académica/
+
+Para CADA archivo:
+
+A) database.py:
+   - Busca el archivo database.py existente
+   - Haz clic en el botón "Delete" (papelera)
+   - Confirma la eliminación
+   - Haz clic en "Upload a file"
+   - Selecciona database.py de tu computadora
+   - Espera a que termine de subir
+
+B) app.py:
+   - Busca el archivo app.py existente
+   - Haz clic en el botón "Delete"
+   - Confirma la eliminación
+   - Haz clic en "Upload a file"
+   - Selecciona app.py de tu computadora
+   - Espera a que termine de subir
+
+C) exportar_reportes.py:
+   - Busca el archivo exportar_reportes.py existente
+   - Haz clic en el botón "Delete"
+   - Confirma la eliminación
+   - Haz clic en "Upload a file"
+   - Selecciona exportar_reportes.py de tu computadora
+   - Espera a que termine de subir
+
+D) templates/exportar.html:
+   - Navega a: /home/donefra/Sistema de asistencia académica/templates/
+   - Busca el archivo exportar.html existente
+   - Haz clic en el botón "Delete"
+   - Confirma la eliminación
+   - Haz clic en "Upload a file"
+   - Selecciona exportar.html de tu computadora
+   - Espera a que termine de subir
+
+PASO 3: VERIFICAR QUE LOS ARCHIVOS SE SUBIERON
+-----------------------------------------------
+
+En la consola Bash de PythonAnywhere, ejecuta:
+
+cd ~/Sistema\ de\ asistencia\ académica
+ls -lh app.py database.py exportar_reportes.py
+
+Debes ver los archivos con la fecha/hora ACTUAL.
+
+PASO 4: VERIFICAR QUE database.py TIENE LOS MÉTODOS
+----------------------------------------------------
+
+En la consola Bash, ejecuta:
+
+cd ~/Sistema\ de\ asistencia\ académica
+python3 << 'EOF'
+from database import Database
+db = Database()
+metodos = [m for m in dir(db) if not m.startswith('_')]
+print("Métodos disponibles:")
+for m in metodos:
+    print(f"  - {m}")
+EOF
+
+Debes ver en la lista:
+  - obtener_cursos_unicos
+  - obtener_asignaturas_asistencia
+  - obtener_asignaturas_notas
+  (entre otros)
+
+Si NO aparecen estos métodos, el archivo NO se subió correctamente.
+
+PASO 5: RECARGAR LA APLICACIÓN
+-------------------------------
+
+1. Ve a la pestaña "Web"
+2. Desplázate hasta encontrar el botón verde "Reload"
+3. Haz clic en "Reload"
+4. ESPERA hasta que el estado cambie a "Running"
+5. Cuenta hasta 10 (en serio, espera)
+
+PASO 6: LIMPIAR CACHÉ DEL NAVEGADOR
+------------------------------------
+
+1. En tu navegador, presiona Ctrl + Shift + Delete
+2. Selecciona "Imágenes y archivos en caché"
+3. Haz clic en "Borrar datos"
+
+O simplemente presiona Ctrl + Shift + R en la página de tu sitio.
+
+PASO 7: PROBAR EL SITIO
+------------------------
+
+1. Abre una ventana de incógnito/privada
+2. Accede a: donefra.pythonanywhere.com
+3. Si carga correctamente, ve a /exportar
+4. Intenta descargar un reporte
+
+PASO 8: SI SIGUE SIN FUNCIONAR
+-------------------------------
+
+Copia EXACTAMENTE el resultado de estos comandos:
+
+cd ~/Sistema\ de\ asistencia\ académica
+
+echo "=== VERIFICAR FECHA DE ARCHIVOS ==="
+ls -lh app.py database.py exportar_reportes.py
+
+echo ""
+echo "=== VERIFICAR MÉTODOS EN DATABASE ==="
+python3 -c "from database import Database; print([m for m in dir(Database()) if 'obtener' in m])"
+
+echo ""
+echo "=== ÚLTIMAS LÍNEAS DEL ERROR LOG ==="
+tail -n 30 ~/logs/donefra.pythonanywhere.com.error.log
+
+Y envíame TODO el resultado.

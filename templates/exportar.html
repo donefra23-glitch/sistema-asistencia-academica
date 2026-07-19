@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}Exportar Reportes{% endblock %}
+{% block content %}
+<h1><i class="bi bi-download"></i> Exportar Reportes a Excel</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-excel"></i> Generar Reporte</h5>
+            </div>
+            <div class="card-body">
+                <form id="formExportar">
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Tipo de Reporte</strong></label>
+                        <select class="form-select" id="tipo" required>
+                            <option value="completo">📊 Completo (3 hojas: Resumen + Asistencia + Notas)</option>
+                            <option value="resumen">📋 Solo Resumen (con estadísticas)</option>
+                            <option value="asistencia">📅 Solo Detalle de Asistencia</option>
+                            <option value="notas">📝 Solo Detalle de Notas</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label"><strong>Filtrar por Curso (opcional)</strong></label>
+                                <select class="form-select" id="curso">
+                                    <option value="">Todos los cursos</option>
+                                    {% for curso in cursos %}
+                                    <option value="{{ curso }}">{{ curso }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label"><strong>Filtrar por Asignatura (opcional)</strong></label>
+                                <select class="form-select" id="asignatura">
+                                    <option value="">Todas las asignaturas</option>
+                                    {% for asig in asignaturas %}
+                                    <option value="{{ asig }}">{{ asig }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-download"></i> Generar y Descargar Excel
+                        </button>
+                    </div>
+                </form>
+
+                <div id="loading" class="alert alert-info mt-3" style="display:none;">
+                    <i class="bi bi-hourglass-split"></i> Generando reporte, por favor espera...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Información</h5>
+            </div>
+            <div class="card-body">
+                <h6><strong>Tipos de Reporte:</strong></h6>
+                
+                <p><strong>📊 Completo:</strong></p>
+                <ul class="small">
+                    <li>Hoja "Resumen": Estudiantes con totales de asistencia y notas</li>
+                    <li>Hoja "Detalle Asistencia": Cada registro de asistencia</li>
+                    <li>Hoja "Detalle Notas": Cada nota registrada</li>
+                </ul>
+
+                <p><strong>📋 Resumen:</strong></p>
+                <ul class="small">
+                    <li>Nombre, apellido, documento</li>
+                    <li>Presentes, ausentes, tardes, evasiones</li>
+                    <li>% de asistencia</li>
+                    <li>Promedio de notas</li>
+                </ul>
+
+                <p><strong>📅 Detalle Asistencia:</strong></p>
+                <ul class="small">
+                    <li>Cada registro con fecha</li>
+                    <li>Estado (Presente/Ausente/Tarde/Evasión)</li>
+                    <li>Asignatura</li>
+                </ul>
+
+                <p><strong>📝 Detalle Notas:</strong></p>
+                <ul class="small">
+                    <li>Cada nota con fecha</li>
+                    <li>Asignatura y descripción</li>
+                    <li>Valor de la nota</li>
+                </ul>
+
+                <hr>
+                <p class="small mb-0"><i class="bi bi-filter"></i> <strong>Filtros opcionales:</strong> Si no seleccionas curso o asignatura, se incluirán todos los datos.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('formExportar').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const loading = document.getElementById('loading');
+    const btn = e.target.querySelector('button');
+    
+    // Verificar que los elementos existen
+    if (!loading || !btn) {
+        console.error('Error: No se encontraron los elementos necesarios');
+        alert('Error de configuración de la página. Por favor recarga la página.');
+        return;
+    }
+    
+    loading.style.display = 'block';
+    btn.disabled = true;
+    
+    const data = {
+        tipo: document.getElementById('tipo').value,
+        curso: document.getElementById('curso').value || null,
+        asignatura: document.getElementById('asignatura').value || null
+    };
+    
+    console.log("VERSIÓN NUEVA DEL SCRIPT");
+    
+    fetch('/exportar/reporte', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    .then(response => {
+        // Verificar si la respuesta es un archivo o JSON
+        const contentType = response.headers.get('content-type');
+        
+        if (contentType && contentType.includes('application/json')) {
+            // Es una respuesta JSON (probablemente un error)
+            return response.json().then(result => {
+                loading.style.display = 'none';
+                btn.disabled = false;
+                alert('❌ Error: ' + result.error);
+            });
+        } else {
+            // Es un archivo, descargarlo
+            return response.blob().then(blob => {
+                // Obtener el nombre del archivo del header Content-Disposition
+                const disposition = response.headers.get('Content-Disposition');
+                let filename = 'reporte.xlsx';
+                if (disposition && disposition.includes('filename=')) {
+                    const filenameMatch = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                    if (filenameMatch && filenameMatch[1]) {
+                        filename = filenameMatch[1].replace(/['"]/g, '');
+                    }
+                }
+                
+                // Crear enlace temporal y descargar
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                
+                loading.style.display = 'none';
+                btn.disabled = false;
+                alert('✅ Reporte generado y descargado correctamente.');
+            });
+        }
+    })
+    .catch(error => {
+        loading.style.display = 'none';
+        btn.disabled = false;
+        alert('❌ Error al generar reporte: ' + error);
+    });
+});
+</script>
+{% endblock %}
